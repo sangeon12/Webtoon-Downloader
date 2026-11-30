@@ -560,14 +560,16 @@ public partial class MainWindow : Window
             if (DataContext is MainWindowViewModel vm)
                 vm.StatusText = "다운로드 중지";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             showProgress = false;
-    
+        
             if (DataContext is MainWindowViewModel vm)
                 vm.StatusText = "다운로드 실패";
-    
-            await ShowAlertAsync("다운로드 실패");
+        
+            await ShowAlertAsync(
+                $"다운로드 실패\n{ex.Message}"
+            );
         }
         finally
         {
