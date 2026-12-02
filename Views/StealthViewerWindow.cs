@@ -122,13 +122,13 @@ public sealed class StealthViewerWindow : Window
     {
         if (_isEpisodeLoading)
             return;
-
+    
         ClearImages();
-
+    
         _showList = true;
         _scrollViewer = null;
         _imageStack = null;
-
+    
         var list = new ListBox
         {
             ItemsSource = Enumerable.Range(1, _episodes.Count)
@@ -138,7 +138,7 @@ public sealed class StealthViewerWindow : Window
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch
         };
-
+    
         list.Styles.Add(new Style(x =>
             x.OfType<ListBoxItem>()
                 .Class(":selected")
@@ -153,13 +153,35 @@ public sealed class StealthViewerWindow : Window
                 )
             }
         });
-
-        list.SelectionChanged += (_, _) =>
-        {
-            if (list.SelectedIndex >= 0)
-                OpenEpisode(list.SelectedIndex);
-        };
-
+    
+        list.AddHandler(
+            InputElement.PointerPressedEvent,
+            (_, e) =>
+            {
+                if (!e.GetCurrentPoint(list).Properties.IsLeftButtonPressed)
+                    return;
+    
+                if (e.Source is not Visual visual)
+                    return;
+    
+                var item = visual.GetSelfAndVisualAncestors()
+                    .OfType<ListBoxItem>()
+                    .FirstOrDefault();
+    
+                if (item == null)
+                    return;
+    
+                var index = list.IndexFromContainer(item);
+    
+                if (index >= 0)
+                {
+                    e.Handled = true;
+                    OpenEpisode(index);
+                }
+            },
+            RoutingStrategies.Tunnel
+        );
+    
         _content.Content = list;
         _panel.IsVisible = true;
     }
