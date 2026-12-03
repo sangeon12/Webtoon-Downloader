@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Authentication;
 
 namespace Webtoon_Downloader.Sites;
 
@@ -8,11 +9,14 @@ public static class LoginResolver
         new HttpClientHandler
         {
             AllowAutoRedirect = true,
-            MaxAutomaticRedirections = 10
+            MaxAutomaticRedirections = 10,
+            SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
         }
     )
     {
-        Timeout = TimeSpan.FromSeconds(15)
+        Timeout = TimeSpan.FromSeconds(15),
+        DefaultRequestVersion = HttpVersion.Version11,
+        DefaultVersionPolicy = HttpVersionPolicy.RequestVersionExact
     };
 
     public static async Task<bool> RequiresLoginAsync(
